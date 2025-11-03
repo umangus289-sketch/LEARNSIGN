@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LearnSign Translator</title>
+  <style>
+    :root{
+      --primary:#F8E9E9; 
+      --accent:#E57373; 
+      --text:#333;
+      --muted:#555;
+      --card:#fff;
+      font-family:'Poppins',sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--primary);color:var(--text);min-height:100vh;}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:16px 40px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,0.05);position:sticky;top:0;z-index:100}
+    nav .logo{font-size:20px;font-weight:700;color:var(--accent)}
+    nav ul{list-style:none;display:flex;gap:28px}
+    nav ul li a{text-decoration:none;color:var(--text);font-weight:500;position:relative}
+    nav ul li a::after{content:"";position:absolute;width:0;height:2px;left:0;bottom:-4px;background:var(--accent);transition:0.3s}
+    nav ul li a:hover::after{width:100%}
+    .wrap{width:90%;max-width:1200px;margin:40px auto;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+    .card{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 8px 20px rgba(0,0,0,0.08);}
+    h1{font-size:28px;margin-bottom:12px;color:var(--accent)}
+    p{margin-bottom:16px;color:var(--muted)}
+    textarea{width:100%;min-height:120px;resize:vertical;padding:12px;border-radius:12px;border:1px solid #ddd;background:#fafafa;color:inherit;font-size:15px;}
+    select,button{padding:10px 12px;border-radius:10px;border:1px solid #ddd;font-size:14px;cursor:pointer}
+    select{background:#fafafa;}
+    button{background:var(--accent);color:#fff;font-weight:600;border:none;transition:0.3s}
+    button:hover{background:#d85a5a}
+    button.ghost{background:#fafafa;color:var(--muted);border:1px solid #ddd}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .translated{background:#fafafa;padding:14px;border-radius:10px;min-height:80px;margin-top:10px;font-size:16px;}
+    .videoBox{background:#fafafa;border-radius:14px;padding:16px;box-shadow:inset 0 0 10px rgba(0,0,0,0.05);position:relative}
+    video{width:100%;border-radius:12px;background:#000;}
+    canvas{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:12px;}
+    footer{margin-top:20px;font-size:13px;color:var(--muted)}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">LearnSign</div>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Translator</a></li>
+      <li><a href="#">Blogs</a></li>
+      <li><a href="#">Resources</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="wrap">
+    <!-- Translator Panel -->
+    <div class="card">
+      <h1>Live Translator</h1>
+      <p>Type, speak, or show gestures — translation updates automatically.</p>
+      <textarea id="inputText" placeholder="Type, speak, or show gesture..."></textarea>
+      <div class="row">
+        <button id="micBtn">Start Listening</button>
+        <button id="stopMic" class="ghost">Stop</button>
+        <select id="fromLang">
+          <option value="auto">Detect language</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="es">Spanish</option>
+        </select>
+        <select id="toLang">
+          <option value="en" selected>English</option>
+          <option value="hi">Hindi</option>
+          <option value="es">Spanish</option>
+        </select>
+      </div>
+      <div class="translated" id="output">—</div>
+      <div class="row">
+        <button id="hearBtn">Hear</button>
+        <button id="copyBtn" class="ghost">Copy</button>
+        <button id="clearBtn" class="ghost">Clear</button>
+      </div>
+      <footer>Tip: Allow microphone & camera. Gestures auto-translate!</footer>
+    </div>
+
+    <!-- Webcam Panel -->
+    <div class="card">
+      <h1>Webcam</h1>
+      <p>Live camera feed for sign-language recognition prototype.</p>
+      <div class="videoBox">
+        <video id="cam" autoplay playsinline></video>
+        <canvas id="handCanvas"></canvas>
+      </div>
+      <div class="row">
+        <div style="font-size:20px;font-weight:bold;margin-top:10px;" id="gestureOutput">Show your gesture</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+  <script>
+    const video=document.getElementById('cam');
+    const canvas=document.getElementById('handCanvas');
+    const ctx=canvas.getContext('2d');
+    const gestureOutput=document.getElementById('gestureOutput');
+    const inputText=document.getElementById('inputText');
+    const outputDiv=document.getElementById('output');
+
+    // MediaPipe Hands
+    const hands=new Hands({locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
+    hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:0.7,minTrackingConfidence:0.7});
+
+    function distance(a,b){return Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2);}
+    function recognizeGesture(l){
+      const t=l[4], i=l[8], m=l[12], r=l[16], p=l[20];
+      const spread=distance(i,p);
+      if(spread>0.15) return "Hello";
+      if(t.x<i.x && p.x>r.x && spread>0.12) return "Bye";
+      if(distance(m,r)<0.05 && spread>0.12) return "How are you";
+      return "";
+    }
+
+    let lastGesture="";
+    let isTranslating=false;
+    async function translateText(text,to){
+      if(!text.trim()) return "";
+      try{
+        const res=await fetch('https://libretranslate.de/translate',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({q:text,source:'auto',target:to,format:'text'})
+        });
+        const data=await res.json();
+        return data.translatedText||'';
+      }catch(e){return 'Translation failed';}
+    }
+
+    hands.onResults(async (results)=>{
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(results.image) ctx.drawImage(results.image,0,0,canvas.width,canvas.height);
+      let gesture="";
+      if(results.multiHandLandmarks){
+        for(const landmarks of results.multiHandLandmarks){
+          drawConnectors(ctx,landmarks,HAND_CONNECTIONS,{color:'#00FF00',lineWidth:4});
+          drawLandmarks(ctx,landmarks,{color:'#FF0000',lineWidth:2});
+          gesture=recognizeGesture(landmarks);
+        }
+      }
+      gestureOutput.innerText=gesture||"Show your gesture";
+
+      if(gesture && gesture!==lastGesture && !isTranslating){
+        lastGesture=gesture;
+        inputText.value=gesture;
+        isTranslating=true;
+        const targetLang=document.getElementById('toLang').value;
+        outputDiv.textContent='Translating...';
+        try{
+          const translated=await translateText(gesture,targetLang);
+          outputDiv.textContent=translated||'—';
+        }catch(e){
+          outputDiv.textContent='Translation failed';
+        }
+        setTimeout(()=>{isTranslating=false},500); // throttle API calls
+      }
+    });
+
+    const cameraMP=new Camera(video,{onFrame:async()=>{await hands.send({image:video});},width:640,height:480});
+    cameraMP.start();
+
+    // Speech Recognition
+    let recognition=null;
+    if(('webkitSpeechRecognition' in window)||('SpeechRecognition' in window)){
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      recognition=new SR();
+      recognition.lang='en-US';
+      recognition.interimResults=true;
+      recognition.continuous=true;
+      recognition.onresult=(ev)=>{
+        let final=''; for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal) final+=ev.results[i][0].transcript;}
+        inputText.value+=final;
+      }
+    }
+    document.getElementById('micBtn').addEventListener('click',()=>{if(recognition) recognition.start();});
+    document.getElementById('stopMic').addEventListener('click',()=>{if(recognition) recognition.stop();});
+
+    // Buttons
+    document.getElementById('hearBtn').addEventListener('click',()=>{
+      const t=outputDiv.textContent||inputText.value||'';
+      if(!t.trim()) return;
+      speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+    });
+    document.getElementById('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText(outputDiv.textContent)});
+    document.getElementById('clearBtn').addEventListener('click',()=>{inputText.value='';outputDiv.textContent='—'});
+  </script>
+</body>
+</html>

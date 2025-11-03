@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LearnSign Translator</title>
+  <style>
+    :root{
+      --primary:#F8E9E9; 
+      --secondary:#FDF5B2; 
+      --accent:#E57373; 
+      --text:#333333;
+      --muted:#555555;
+      --card:#ffffff;
+      font-family: 'Poppins', sans-serif;
+    }
+    *{box-sizing:border-box; margin:0; padding:0}
+    body{background:var(--primary); color:var(--text); min-height:100vh;}
+
+    /* Navbar */
+    nav{display:flex; justify-content:space-between; align-items:center; padding:16px 40px; background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,0.05); position:sticky; top:0; z-index:100}
+    nav .logo{font-size:20px; font-weight:700; color:var(--accent)}
+    nav ul{list-style:none; display:flex; gap:28px}
+    nav ul li a{text-decoration:none; color:var(--text); font-weight:500; position:relative}
+    nav ul li a::after{content:""; position:absolute; width:0; height:2px; left:0; bottom:-4px; background:var(--accent); transition:0.3s}
+    nav ul li a:hover::after{width:100%}
+
+    .wrap{width:90%; max-width:1200px; margin:40px auto; display:grid; grid-template-columns:1fr 1fr; gap:40px}
+
+    .card{background:var(--card); border-radius:14px; padding:24px; box-shadow:0 8px 20px rgba(0,0,0,0.08);}
+
+    h1{font-size:28px; margin-bottom:12px; color:var(--accent)}
+    p{margin-bottom:16px; color:var(--muted)}
+
+    textarea{width:100%; min-height:120px; resize:vertical; padding:12px; border-radius:12px; border:1px solid #ddd; background:#fafafa; color:inherit; font-size:15px;}
+    select, button{padding:10px 12px; border-radius:10px; border:1px solid #ddd; font-size:14px; cursor:pointer}
+    select{background:#fafafa;}
+    button{background:var(--accent); color:#fff; font-weight:600; border:none; transition:0.3s}
+    button:hover{background:#d85a5a}
+    button.ghost{background:#fafafa; color:var(--muted); border:1px solid #ddd}
+
+    .row{display:flex; gap:12px; flex-wrap:wrap; margin-top:12px}
+    .translated{background:#fafafa; padding:14px; border-radius:10px; min-height:80px; margin-top:10px; font-size:16px;}
+
+    .videoBox{background:#fafafa; border-radius:14px; padding:16px; box-shadow:inset 0 0 10px rgba(0,0,0,0.05)}
+    video{width:100%; border-radius:12px; background:#000;}
+
+    footer{margin-top:20px; font-size:13px; color:var(--muted)}
+
+    @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">LearnSign</div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="translator.html">Translator</a></li>
+      <li><a href="blogs.html">Blogs</a></li>
+      <li><a href="#">Resources</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="wrap">
+    <!-- Translator Panel -->
+    <div class="card">
+      <h1>Live Translator</h1>
+      <p>Speak, type, or capture signs — then translate and listen back.</p>
+
+      <textarea id="inputText" placeholder="Type or speak to translate..."></textarea>
+
+      <div class="row">
+        <button id="micBtn">Start Listening</button>
+        <button id="stopMic" class="ghost">Stop</button>
+        <select id="fromLang">
+          <option value="auto">Detect language</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="ar">Arabic</option>
+          <option value="bn">Bengali</option>
+        </select>
+        <select id="toLang">
+          <option value="en" selected>English</option>
+          <option value="hi">Hindi</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="ar">Arabic</option>
+          <option value="bn">Bengali</option>
+        </select>
+        <button id="translateBtn">Translate</button>
+      </div>
+
+      <div class="translated" id="output">—</div>
+
+      <div class="row">
+        <button id="hearBtn">Hear</button>
+        <button id="copyBtn" class="ghost">Copy</button>
+        <button id="clearBtn" class="ghost">Clear</button>
+      </div>
+
+      <footer>Tip: Allow microphone & camera. Webcam is for future sign-language integration.</footer>
+    </div>
+
+    <!-- Webcam Panel -->
+    <div class="card">
+      <h1>Webcam</h1>
+      <p>Live camera feed for sign-language recognition prototype.</p>
+      <div class="videoBox">
+        <video id="cam" autoplay playsinline></video>
+      </div>
+      <div class="row">
+        <button id="snapBtn">Capture</button>
+        <button id="flipBtn" class="ghost">Flip</button>
+        <button id="downloadBtn" class="ghost">Download</button>
+      </div>
+      <canvas id="snapCanvas" style="display:none"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Webcam
+    const video=document.getElementById('cam');
+    let stream=null; let useFacingMode='user';
+    async function startCam(){
+      try{
+        stream && stream.getTracks().forEach(t=>t.stop());
+        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:useFacingMode},audio:false});
+        video.srcObject=stream;
+      }catch(e){alert('Camera access denied or unavailable');}
+    }
+    startCam();
+    document.getElementById('flipBtn').addEventListener('click',()=>{useFacingMode=(useFacingMode==='user')?'environment':'user';startCam();});
+
+    // Snapshot
+    const snapCanvas=document.getElementById('snapCanvas');
+    document.getElementById('snapBtn').addEventListener('click',()=>{
+      const w=video.videoWidth,h=video.videoHeight;
+      snapCanvas.width=w;snapCanvas.height=h;
+      snapCanvas.getContext('2d').drawImage(video,0,0,w,h);
+      snapCanvas.toBlob(blob=>{
+        const url=URL.createObjectURL(blob);
+        const d=document.getElementById('downloadBtn');
+        d.href=url; d.download='capture.png';
+        d.classList.remove('ghost');
+      });
+      alert('Snapshot taken');
+    });
+
+    // Speech recognition
+    const inputText=document.getElementById('inputText');
+    let recognition=null;
+    if(('webkitSpeechRecognition'in window)||('SpeechRecognition'in window)){
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      recognition=new SR();
+      recognition.lang='en-US';
+      recognition.interimResults=true;
+      recognition.continuous=true;
+      recognition.onresult=(ev)=>{
+        let final=''; for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)final+=ev.results[i][0].transcript;}
+        inputText.value+=final;
+      }
+    }
+    document.getElementById('micBtn').addEventListener('click',()=>{if(recognition){recognition.start();}});
+    document.getElementById('stopMic').addEventListener('click',()=>{if(recognition){recognition.stop();}});
+
+    // Translation API
+    async function translateText(text,from,to){
+      try{
+        const res=await fetch('https://libretranslate.de/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:text,source:from==='auto'?'auto':from,target:to,format:'text'})});
+        const data=await res.json(); return data.translatedText||'';
+      }catch(e){return 'Translation failed';}
+    }
+    document.getElementById('translateBtn').addEventListener('click',async()=>{
+      const text=inputText.value,from=document.getElementById('fromLang').value,to=document.getElementById('toLang').value;
+      document.getElementById('output').textContent='Translating...';
+      const translated=await translateText(text,from,to);
+      document.getElementById('output').textContent=translated||'—';
+    });
+
+    // Text-to-Speech
+    document.getElementById('hearBtn').addEventListener('click',()=>{
+      const t=document.getElementById('output').textContent||inputText.value||'';
+      if(!t.trim())return;
+      const utter=new SpeechSynthesisUtterance(t);
+      speechSynthesis.speak(utter);
+    });
+
+    // Copy/Clear
+    document.getElementById('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('output').textContent)});
+    document.getElementById('clearBtn').addEventListener('click',()=>{inputText.value='';document.getElementById('output').textContent='—'});
+  </script>
+</body>
+</html>

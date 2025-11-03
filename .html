@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnSign - Learning Hub</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fff7f7;
+      color: #333;
+    }
+
+    nav {
+      background-color: #f8dede;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    nav .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #d36b6b;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #d36b6b;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 2rem;
+    }
+
+    .section {
+      margin-bottom: 3rem;
+    }
+
+    .section h2 {
+      color: #d36b6b;
+      margin-bottom: 1rem;
+      font-size: 2rem;
+      text-align: center;
+    }
+
+    /* Tutorials */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .video-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .video-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .video-card iframe {
+      width: 100%;
+      height: 200px;
+      border: none;
+    }
+
+    .video-card-content {
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.7rem 1.5rem;
+      background: #d36b6b;
+      color: #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .btn:hover {
+      background: #b94e4e;
+      transform: translateY(-2px);
+    }
+
+    /* Enhanced Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      transform: perspective(1000px) rotateY(0deg);
+      transition: transform 0.5s, box-shadow 0.5s;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      display: block;
+      border-radius: 12px;
+      transition: transform 0.5s, filter 0.5s;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .gallery-item:hover {
+      transform: perspective(1000px) rotateY(5deg) scale(1.05);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+    }
+
+    .gallery-item:hover img {
+      filter: brightness(0.8);
+    }
+
+    .overlay {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      text-align: center;
+      background: rgba(211, 107, 107, 0.8);
+      color: #fff;
+      padding: 0.5rem 0;
+      font-weight: bold;
+      opacity: 0;
+      transform: translateY(100%);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .gallery-item:hover .overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Study Material */
+    .material-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .material-card {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .material-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .material-card h3 {
+      margin-top: 0;
+      color: #d36b6b;
+    }
+
+    footer {
+      background-color: #f8dede;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 3rem;
+      color: #444;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">LearnSign</div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="translator.html">Translator</a></li>
+      <li><a href="blogs.html">Blogs</a></li>
+      <li><a href="learninghub.html">Learning Hub</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <!-- Tutorials Section -->
+    <div class="section">
+      <h2>YouTube Tutorials</h2>
+      <div class="video-grid">
+        <div class="video-card">
+          <iframe src="https://www.youtube.com/embed/sample" allowfullscreen></iframe>
+          <div class="video-card-content">
+            <h3>Introduction to Sign Language</h3>
+            <a href="tutorials.html" class="btn">Watch More</a>
+          </div>
+        </div>
+        <div class="video-card">
+          <iframe src="https://www.youtube.com/embed/sample" allowfullscreen></iframe>
+          <div class="video-card-content">
+            <h3>Basic Gestures</h3>
+            <a href="tutorials.html" class="btn">Watch More</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Images/GIFs Section -->
+    <div class="section">
+      <h2>Images & GIFs</h2>
+      <div class="gallery">
+        <div class="gallery-item">
+          <img src="https://via.placeholder.com/400x300" alt="Sign Example 1">
+          <div class="overlay">Sign Example 1</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://via.placeholder.com/400x300" alt="Sign Example 2">
+          <div class="overlay">Sign Example 2</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://via.placeholder.com/400x300" alt="Sign Example 3">
+          <div class="overlay">Sign Example 3</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://via.placeholder.com/400x300" alt="Sign Example 4">
+          <div class="overlay">Sign Example 4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Study Material Section -->
+    <div class="section">
+      <h2>Study Material</h2>
+      <div class="material-list">
+        <div class="material-card">
+          <h3>Beginner Guide PDF</h3>
+          <p>A step-by-step introduction to basic sign language.</p>
+          <a href="#" class="btn">Download</a>
+        </div>
+        <div class="material-card">
+          <h3>Practice Worksheets</h3>
+          <p>Hands-on worksheets to practice everyday gestures.</p>
+          <a href="#" class="btn">Download</a>
+        </div>
+        <div class="material-card">
+          <h3>Advanced Signs eBook</h3>
+          <p>Deep dive into complex signs and sentence building.</p>
+          <a href="#" class="btn">Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 LearnSign. All rights reserved.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnSign | Sign In</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+    :root {
+      --primary: #F8E9E9;
+      --secondary: #F5C6C6;
+      --accent: #FADADD;
+      --white: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.25);
+      --shadow: rgba(0, 0, 0, 0.1);
+      --text: #3b3b3b;
+      --blur: 15px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: var(--text);
+    }
+
+    .login-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--blur));
+      border-radius: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 30px var(--shadow);
+      width: 350px;
+      padding: 40px 35px;
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .login-container h1 {
+      margin-bottom: 10px;
+      color: var(--secondary);
+      font-size: 26px;
+    }
+
+    .login-container p {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 30px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 15px;
+      outline: none;
+      background: rgba(255,255,255,0.5);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: var(--secondary);
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .footer-text {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>Welcome to LearnSign</h1>
+    <p>Sign in to access your personalized dashboard</p>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Enter your name" required>
+      <button type="submit">Sign In</button>
+    </form>
+    <div class="footer-text">© 2025 LearnSign</div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      if (username) {
+        localStorage.setItem("username", username);
+        window.location.href = "dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>
